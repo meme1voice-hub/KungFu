@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>СЯ ША МАОМАО — 天下无敌</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width:100vw; height:100vh; overflow:hidden; background:#1a0000; font-family:'Noto Serif SC',serif; cursor:pointer; }
+
+  #bg-video {
+    position:fixed; top:0; left:0; width:100%; height:100%;
+    object-fit:cover; z-index:0;
+    filter:brightness(0.35) sepia(0.4);
+  }
+  #vignette {
+    position:fixed; top:0; left:0; width:100%; height:100%; z-index:1;
+    background:radial-gradient(ellipse at center, transparent 30%, rgba(80,0,0,0.55) 70%, rgba(20,0,0,0.85) 100%);
+    pointer-events:none;
+  }
+  #border-frame {
+    position:fixed; top:0; left:0; width:100%; height:100%; z-index:2;
+    pointer-events:none;
+    border:12px solid transparent;
+    border-image:repeating-linear-gradient(90deg,#c8a020 0px,#c8a020 18px,#8b0000 18px,#8b0000 36px) 12;
+  }
+  .corner {
+    position:fixed; z-index:3; font-size:42px; color:#d4af37;
+    text-shadow:0 0 12px #ff4400,0 0 24px #d4af37;
+    pointer-events:none;
+    animation:cornerPulse 2s ease-in-out infinite alternate;
+  }
+  .corner.tl{top:14px;left:14px;} .corner.tr{top:14px;right:14px;}
+  .corner.bl{bottom:14px;left:14px;} .corner.br{bottom:14px;right:14px;}
+  @keyframes cornerPulse {
+    from{opacity:0.7;transform:scale(1);}
+    to{opacity:1;transform:scale(1.12);}
+  }
+  #fireworks-canvas { position:fixed;top:0;left:0;width:100%;height:100%;z-index:4;pointer-events:none; }
+
+  #portrait {
+    position:fixed; top:50%; left:50%;
+    transform:translate(-50%,-58%) scale(0);
+    z-index:6;
+    width:min(360px,68vw); height:min(360px,68vw);
+    border-radius:50%; object-fit:cover;
+    border:6px solid #d4af37;
+    box-shadow:0 0 0 3px #8b0000,0 0 40px 10px rgba(212,175,55,0.6),0 0 80px 20px rgba(180,0,0,0.5);
+    opacity:0;
+    transition:transform 0.6s cubic-bezier(0.17,0.89,0.32,1.45), opacity 0.4s ease;
+  }
+  #portrait.visible { transform:translate(-50%,-60%) scale(1); opacity:1; }
+
+  #text-block {
+    position:fixed; bottom:0; left:0; right:0; z-index:7;
+    display:flex; flex-direction:column; align-items:center; gap:6px;
+    padding:0 16px 22px; pointer-events:none;
+  }
+  .line {
+    opacity:0; transform:translateY(30px);
+    transition:opacity 0.5s ease, transform 0.5s ease;
+    text-align:center;
+  }
+  .line.visible { opacity:1; transform:translateY(0); }
+
+  #title {
+    font-size:clamp(26px,4.5vw,50px); font-weight:900; color:#ffd700; letter-spacing:0.08em;
+    animation:titleGlow 1.5s ease-in-out infinite alternate;
+    text-shadow:0 0 8px #ff2200,0 0 20px #ff6600,2px 2px 4px #000;
+  }
+  @keyframes titleGlow {
+    from{text-shadow:0 0 8px #ff2200,0 0 20px #ff6600,2px 2px 4px #000;}
+    to{text-shadow:0 0 16px #ff4400,0 0 40px #ffaa00,0 0 60px #ff0000,2px 2px 4px #000;}
+  }
+  #subtitle { font-size:clamp(13px,2.2vw,22px); color:#ff6b35; font-weight:700; letter-spacing:0.05em; text-shadow:0 0 8px #ff2200,2px 2px 4px #000; }
+  #skills { font-size:clamp(10px,1.5vw,16px); color:#e8d5a3; font-weight:400; max-width:820px; line-height:1.6; text-shadow:1px 1px 4px #000; }
+
+  .banner {
+    position:fixed; top:50%; transform:translateY(-50%); z-index:5;
+    writing-mode:vertical-rl; font-size:clamp(16px,2.2vw,26px); font-weight:700;
+    color:#d4af37; text-shadow:0 0 8px #ff2200; letter-spacing:0.2em;
+    opacity:0; transition:opacity 1s ease; pointer-events:none; line-height:1.4;
+  }
+  .banner.left{left:22px;} .banner.right{right:22px;}
+  .banner.visible{opacity:1;}
+
+  .star-particle {
+    position:fixed; z-index:3; color:#ff2200; pointer-events:none;
+    animation:starFall linear forwards;
+  }
+  @keyframes starFall {
+    from{opacity:1;transform:translateY(0) rotate(0deg);}
+    to{opacity:0;transform:translateY(120px) rotate(360deg);}
+  }
+
+  #start-screen {
+    position:fixed; top:0;left:0;width:100%;height:100%;
+    z-index:20; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+    background:rgba(20,0,0,0.92); cursor:pointer;
+    user-select:none;
+  }
+  #start-screen h1 {
+    font-size:clamp(30px,6vw,70px); color:#ffd700; font-weight:900;
+    text-shadow:0 0 20px #ff4400; animation:pulse 1.2s ease-in-out infinite alternate;
+    text-align:center; padding:0 20px;
+  }
+  #start-screen p { margin-top:20px; font-size:clamp(16px,2.5vw,28px); color:#ff6b35; animation:pulse 1.2s ease-in-out 0.3s infinite alternate; text-align:center; }
+  @keyframes pulse { from{opacity:0.6;} to{opacity:1;} }
+  #start-screen .zh { font-size:clamp(40px,8vw,96px); color:#ff2200; margin-bottom:16px; text-shadow:0 0 30px #ff6600; }
+</style>
+</head>
+<body>
+
+<div id="start-screen">
+  <div class="zh">🐉 天下无敌 🐉</div>
+  <h1>СЯ ША МАОМАО</h1>
+  <p>Нажмите, чтобы начать</p>
+</div>
+
+<video id="bg-video" autoplay muted loop playsinline webkit-playsinline>
+  <source src="chairman_mao_zedong_portrait__china_national_day_2009_civillian_parade__cTGywM8_hgI_.mp4" type="video/mp4">
+</video>
+
+<div id="vignette"></div>
+<div id="border-frame"></div>
+<div class="corner tl">☆</div>
+<div class="corner tr">☆</div>
+<div class="corner bl">☆</div>
+<div class="corner br">☆</div>
+<div class="banner left" id="banner-left">天下无敌<br>永恒不灭</div>
+<div class="banner right" id="banner-right">战神降临<br>无人能敌</div>
+
+<canvas id="fireworks-canvas"></canvas>
+
+<img id="portrait" src="photo_2026-05-31_12-48-00.jpg" alt="СяШа МаоМао">
+
+<div id="text-block">
+  <div class="line" id="title">⚡ Всемогучий Саша МаоМао ⚡</div>
+  <div class="line" id="subtitle">Выполнит любые работы на дому за 14 гривен в час</div>
+  <div class="line" id="skills">Умелый сантехник · электрик · механик · авиа-инженер · стоматолог · проктолог · парикмахер · собачий груммер · зумер · думер · народный певец и танцор · и в целом классный парнишка</div>
+</div>
+
+<audio id="bgm" loop preload="auto">
+  <source src="萨沙猫猫.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function() {
+  var canvas = document.getElementById("fireworks-canvas");
+  var ctx = canvas.getContext("2d");
+  var fireworks = [];
+  var animRunning = false;
+
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  resize();
+  window.addEventListener("resize", resize);
+
+  var PALETTE = ["#ff2200","#ff6600","#ffcc00","#ffd700","#ff4444","#ffffff","#ffaa00","#cc0000"];
+
+  function Particle(x, y, color) {
+    this.x = x; this.y = y; this.color = color;
+    var angle = Math.random() * Math.PI * 2;
+    var speed = Math.random() * 6 + 2;
+    this.vx = Math.cos(angle) * speed;
+    this.vy = Math.sin(angle) * speed;
+    this.alpha = 1;
+    this.decay = Math.random() * 0.018 + 0.012;
+    this.radius = Math.random() * 3 + 1.5;
+    this.gravity = 0.12;
+    this.trail = [];
+  }
+  Particle.prototype.update = function() {
+    this.trail.push({x:this.x, y:this.y});
+    if (this.trail.length > 6) this.trail.shift();
+    this.vy += this.gravity;
+    this.x += this.vx; this.y += this.vy;
+    this.alpha -= this.decay;
+    this.vx *= 0.98;
+  };
+  Particle.prototype.draw = function() {
+    for (var i=0;i<this.trail.length;i++) {
+      var t=this.trail[i];
+      ctx.globalAlpha = (this.alpha * i / this.trail.length) * 0.5;
+      ctx.fillStyle = this.color;
+      ctx.beginPath(); ctx.arc(t.x,t.y,this.radius*0.6,0,Math.PI*2); ctx.fill();
+    }
+    ctx.globalAlpha = this.alpha;
+    ctx.shadowBlur = 10; ctx.shadowColor = this.color;
+    ctx.fillStyle = this.color;
+    ctx.beginPath(); ctx.arc(this.x,this.y,this.radius,0,Math.PI*2); ctx.fill();
+    ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+  };
+
+  function Firework(cx, cy) {
+    this.x = cx !== undefined ? cx : canvas.width * (0.15 + Math.random() * 0.7);
+    this.y = canvas.height;
+    this.targetY = cy !== undefined ? cy : canvas.height * (0.1 + Math.random() * 0.5);
+    this.color = PALETTE[Math.floor(Math.random() * PALETTE.length)];
+    this.speed = 18 + Math.random() * 8;
+    this.particles = [];
+    this.exploded = false;
+    this.vy = -this.speed;
+    this.trail = [];
+  }
+  Firework.prototype.update = function() {
+    if (!this.exploded) {
+      this.trail.push({x:this.x, y:this.y});
+      if (this.trail.length > 8) this.trail.shift();
+      this.y += this.vy;
+      if (this.y <= this.targetY) this.explode();
+    } else {
+      this.particles.forEach(function(p){p.update();});
+      this.particles = this.particles.filter(function(p){return p.alpha > 0.02;});
+    }
+  };
+  Firework.prototype.explode = function() {
+    this.exploded = true;
+    var count = 100 + Math.floor(Math.random() * 60);
+    var colors = [this.color,"#ffd700","#ffffff","#ff6600"];
+    for (var i=0;i<count;i++) {
+      this.particles.push(new Particle(this.x, this.y, colors[Math.floor(Math.random()*colors.length)]));
+    }
+    for (var ring=0;ring<2;ring++) {
+      for (var j=0;j<16;j++) {
+        var angle = (j/16)*Math.PI*2;
+        var speed = 4+ring*3;
+        var p = new Particle(this.x,this.y,"#ffd700");
+        p.vx=Math.cos(angle)*speed; p.vy=Math.sin(angle)*speed; p.radius=2.5;
+        this.particles.push(p);
+      }
+    }
+  };
+  Firework.prototype.draw = function() {
+    if (!this.exploded) {
+      for (var i=0;i<this.trail.length;i++) {
+        var t=this.trail[i];
+        ctx.globalAlpha = i/this.trail.length*0.8;
+        ctx.fillStyle=this.color;
+        ctx.beginPath(); ctx.arc(t.x,t.y,2,0,Math.PI*2); ctx.fill();
+      }
+      ctx.globalAlpha=1;
+    } else {
+      this.particles.forEach(function(p){p.draw();});
+    }
+  };
+  Object.defineProperty(Firework.prototype,"done",{get:function(){return this.exploded && this.particles.length===0;}});
+
+  function animLoop() {
+    if (!animRunning) return;
+    ctx.fillStyle="rgba(0,0,0,0.18)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    fireworks.forEach(function(f){f.update();f.draw();});
+    fireworks = fireworks.filter(function(f){return !f.done;});
+    requestAnimationFrame(animLoop);
+  }
+
+  function launchFirework(cx, cy) { fireworks.push(new Firework(cx, cy)); }
+
+  function startFireworks() {
+    animRunning = true;
+    animLoop();
+    for (var i=0;i<4;i++) { (function(ii){ setTimeout(function(){launchFirework();},ii*250); })(i); }
+    function scheduleNext() {
+      var delay = 2000 + Math.random()*1000;
+      setTimeout(function(){
+        launchFirework();
+        if (Math.random()>0.5) setTimeout(launchFirework,300);
+        scheduleNext();
+      }, delay);
+    }
+    scheduleNext();
+  }
+
+  function spawnStar() {
+    var star = document.createElement("div");
+    star.className = "star-particle";
+    star.textContent = "★";
+    star.style.left = Math.random()*100+"vw";
+    star.style.top = Math.random()*80+"vh";
+    star.style.animationDuration = (1.5+Math.random()*2)+"s";
+    star.style.fontSize = (12+Math.random()*20)+"px";
+    document.body.appendChild(star);
+    setTimeout(function(){if(star.parentNode)star.parentNode.removeChild(star);},3500);
+  }
+
+  function startShow() {
+    var ss = document.getElementById("start-screen");
+    ss.style.transition = "opacity 0.5s";
+    ss.style.opacity = "0";
+    setTimeout(function(){if(ss.parentNode)ss.parentNode.removeChild(ss);}, 500);
+
+    var audio = document.getElementById("bgm");
+    audio.volume = 0.85;
+    audio.play().catch(function(){});
+
+    var video = document.getElementById("bg-video");
+    video.play().catch(function(){});
+
+    startFireworks();
+    setInterval(spawnStar, 400);
+
+    setTimeout(function(){
+      var portrait = document.getElementById("portrait");
+      portrait.classList.add("visible");
+      var flash = document.createElement("div");
+      flash.style.cssText = "position:fixed;top:0;left:0;width:100%;height:100%;background:#fff;z-index:15;pointer-events:none;opacity:0.9;transition:opacity 0.4s;";
+      document.body.appendChild(flash);
+      setTimeout(function(){ flash.style.opacity="0"; }, 50);
+      setTimeout(function(){ if(flash.parentNode)flash.parentNode.removeChild(flash); }, 500);
+      for (var i=0;i<6;i++) {
+        launchFirework(
+          canvas.width/2 + (Math.random()-0.5)*200,
+          canvas.height*0.3
+        );
+      }
+    }, 600);
+
+    setTimeout(function(){document.getElementById("title").classList.add("visible");},1200);
+    setTimeout(function(){document.getElementById("subtitle").classList.add("visible");},1700);
+    setTimeout(function(){document.getElementById("skills").classList.add("visible");},2200);
+    setTimeout(function(){
+      document.getElementById("banner-left").classList.add("visible");
+      document.getElementById("banner-right").classList.add("visible");
+    },1000);
+  }
+
+  document.getElementById("start-screen").addEventListener("click", startShow);
+  document.getElementById("start-screen").addEventListener("touchend", function(e){
+    e.preventDefault();
+    startShow();
+  });
+})();
+</script>
+</body>
+</html>
